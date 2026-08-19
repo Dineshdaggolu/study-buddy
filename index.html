@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Buddy - Flashcards</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      /* Light Theme (Default) */
+      --bg-color: #f8fafc;
+      --text-color: #1e293b;
+      --text-muted: #64748b;
+      --accent-color: #6366f1;
+      --accent-hover: #4f46e5;
+      --card-bg: #ffffff;
+      --card-bg-back: #f8fafc;
+      --border-color: #e2e8f0;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --success: #10b981;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      --modal-bg: rgba(15, 23, 42, 0.6);
+      --input-bg: #ffffff;
+      --hover-bg: rgba(148, 163, 184, 0.15);
+      --danger-hover-bg: rgba(239, 68, 68, 0.1);
+    }
+
+    body.dark-mode {
+      /* Dark Theme */
+      --bg-color: #0f172a;
+      --text-color: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-color: #818cf8;
+      --accent-hover: #6366f1;
+      --card-bg: #1e293b;
+      --card-bg-back: #0f172a;
+      --border-color: #334155;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.5);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.5);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.5);
+      --modal-bg: rgba(0, 0, 0, 0.8);
+      --input-bg: #0f172a;
+      --hover-bg: rgba(148, 163, 184, 0.15);
+      --danger-hover-bg: rgba(239, 68, 68, 0.2);
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    h1, h2, h3 {
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-color);
+    }
+
+    header {
+      background-color: var(--card-bg);
+      padding: 1rem 2rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.3s, border-color 0.3s;
+    }
+
+    header h1 {
+      color: var(--accent-color);
+      font-size: 1.5rem;
+      letter-spacing: -0.025em;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .deck-controls {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    select, input[type="text"], textarea {
+      font-family: inherit;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--input-bg);
+      color: var(--text-color);
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s, background-color 0.3s, color 0.3s;
+    }
+    
+    select:focus, input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    button {
+      font-family: inherit;
+      background-color: var(--accent-color);
+      color: white;
+      border: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 0.6rem 1.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s, color 0.3s, border-color 0.3s;
+      box-shadow: var(--shadow-sm);
+    }
+
+    button:hover {
+      background-color: var(--accent-hover);
+    }
+    
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.secondary {
+      background-color: var(--card-bg);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+    }
+    button.secondary:hover {
+      background-color: var(--hover-bg);
+    }
+
+    button.danger {
+      background-color: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      box-shadow: none;
+    }
+    button.danger:hover {
+      background-color: var(--danger-hover-bg);
+    }
+    
+    .theme-toggle-btn {
+      padding: 0.5rem 0.8rem;
+      font-size: 1.2rem;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 1.5rem;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      box-shadow: none;
+      border-radius: 9999px;
+      padding: 0.5rem 1.5rem;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .nav-btn:hover {
+      background: var(--hover-bg);
+      color: var(--text-color);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-color);
+      color: white;
+    }
+    .nav-btn.active:hover {
+      background: var(--accent-hover);
+    }
+
+    main {
+      flex: 1;
+      padding: 0 2rem 3rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .stats-container {
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      text-align: center;
+      font-weight: 500;
+      background: var(--card-bg);
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      transition: background-color 0.3s, border-color 0.3s;
+    }
+
+    /* Manage Tab */
+    .add-card-container {
+      background: var(--card-bg);
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 2.5rem;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.3s, border-color 0.3s;
+    }
+
+    .add-card-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .add-card-form textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* Card Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 2rem;
+      justify-items: center;
+    }
+
+    /* Card Style */
+    .flip-container {
+      perspective: 1000px;
+      width: 100%;
+      max-width: 350px;
+      height: 220px;
+    }
+
+    .flipper {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.5s cubic-bezier(0.4, 0.0, 0.2, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .flip-container.flipped .flipper {
+      transform: rotateY(180deg);
+    }
+
+    .front, .back {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      backface-visibility: hidden;
+      background-color: var(--card-bg);
+      color: var(--text-color);
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-md);
+      padding: 2rem;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 1.1rem;
+      line-height: 1.5;
+      word-break: break-word;
+      white-space: pre-wrap;
+      overflow-y: auto;
+      transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+    }
+
+    .back {
+      transform: rotateY(180deg);
+      background-color: var(--card-bg-back);
+    }
+    
+    /* Scrollbar for long text */
+    .front::-webkit-scrollbar, .back::-webkit-scrollbar {
+      width: 4px;
+    }
+    .front::-webkit-scrollbar-thumb, .back::-webkit-scrollbar-thumb {
+      background: var(--border-color); 
+      border-radius: 4px;
+    }
+
+    /* Card Actions (Edit/Delete) */
+    .card-actions {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 0.25rem;
+      z-index: 10;
+    }
+
+    .back .card-actions {
+      right: auto;
+      left: 12px;
+    }
+
+    .card-actions button {
+      background: transparent;
+      border: none;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      padding: 0.4rem;
+      border-radius: 6px;
+      cursor: pointer;
+      opacity: 0.6;
+      box-shadow: none;
+    }
+
+    .card-actions button:hover {
+      opacity: 1;
+      background-color: var(--hover-bg);
+      color: var(--accent-color);
+    }
+    .card-actions button.delete-btn:hover {
+      color: var(--danger);
+    }
+
+    /* Quiz Mode */
+    .quiz-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .quiz-progress {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border-color);
+      letter-spacing: 0.05em;
+    }
+
+    #quiz-card-container {
+      max-width: 500px;
+      height: 300px;
+    }
+    
+    #quiz-card-container .front, #quiz-card-container .back {
+      font-size: 1.3rem;
+      padding: 3rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .quiz-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .quiz-actions button {
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+      border-radius: 9999px;
+    }
+
+    .btn-right { background-color: var(--success); color: white; }
+    .btn-right:hover { background-color: #059669; }
+    
+    .btn-wrong { background-color: var(--danger); color: white; }
+    .btn-wrong:hover { background-color: var(--danger-hover); }
+
+    .btn-reveal {
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+      border-radius: 9999px;
+    }
+
+    #quiz-end {
+      background: var(--card-bg);
+      padding: 3rem;
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-lg);
+      transition: background-color 0.3s, border-color 0.3s;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--modal-bg);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      transition: background-color 0.3s;
+    }
+
+    .modal {
+      background: var(--card-bg);
+      padding: 2.5rem;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 550px;
+      box-shadow: var(--shadow-lg);
+      transition: background-color 0.3s;
+    }
+
+    .modal h2 {
+      margin-top: 0;
+      margin-bottom: 0.5rem;
+      color: var(--text-color);
+    }
+
+    .modal textarea {
+      width: 100%;
+      height: 220px;
+      margin: 1.5rem 0;
+      box-sizing: border-box;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .empty-message {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      margin-top: 3rem;
+      background: var(--card-bg);
+      padding: 3rem;
+      border-radius: 12px;
+      border: 1px dashed var(--border-color);
+      transition: background-color 0.3s, border-color 0.3s;
+    }
+    
+    @media (max-width: 600px) {
+      header {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+      }
+      .header-actions {
+        flex-direction: column;
+        width: 100%;
+      }
+      .deck-controls {
+        justify-content: center;
+        width: 100%;
+      }
+      .form-actions {
+        flex-direction: column;
+      }
+      .quiz-actions {
+        flex-direction: column;
+        width: 100%;
+      }
+      .quiz-actions button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Study Buddy</h1>
+    <div class="header-actions">
+      <div class="deck-controls">
+        <select id="deck-selector"></select>
+        <button id="btn-new-deck" class="secondary">New Deck</button>
+        <button id="btn-delete-deck" class="danger">Delete</button>
+      </div>
+      <button id="btn-theme-toggle" class="secondary theme-toggle-btn" title="Toggle Theme">🌙</button>
+    </div>
+  </header>
+
+  <nav>
+    <button id="nav-manage" class="nav-btn active">Manage Cards</button>
+    <button id="nav-quiz" class="nav-btn">Quiz Mode</button>
+  </nav>
+
+  <main>
+    <div class="stats-container" id="stats-display"></div>
+
+    <!-- MANAGE VIEW -->
+    <div id="view-manage">
+      <div class="add-card-container">
+        <div class="add-card-form">
+          <input type="text" id="input-q" placeholder="Front: Enter the question or prompt..." autocomplete="off">
+          <textarea id="input-a" placeholder="Back: Enter the answer or explanation..."></textarea>
+          <div class="form-actions">
+            <button id="btn-add-card">Add Card</button>
+            <button id="btn-show-import" class="secondary">Bulk Import</button>
+          </div>
+        </div>
+      </div>
+      <div id="card-grid" class="card-grid"></div>
+      <div id="manage-empty" class="empty-message hidden">
+        <h3>No cards here yet</h3>
+        <p>Add your first flashcard using the form above to get started.</p>
+      </div>
+    </div>
+
+    <!-- QUIZ VIEW -->
+    <div id="view-quiz" class="hidden">
+      <div id="quiz-empty" class="empty-message hidden">
+        <h3>Deck is empty</h3>
+        <p>You need to add some cards before you can take a quiz!</p>
+      </div>
+      
+      <div id="quiz-active" class="quiz-container hidden">
+        <div class="quiz-progress" id="quiz-progress">CARD 1 / 10</div>
+        
+        <!-- Single Card for Quiz -->
+        <div class="flip-container" id="quiz-card-container">
+          <div class="flipper" id="quiz-card-flipper">
+            <div class="front" id="quiz-card-front"></div>
+            <div class="back" id="quiz-card-back"></div>
+          </div>
+        </div>
+        
+        <button id="btn-reveal" class="btn-reveal">Show Answer</button>
+        
+        <div class="quiz-actions hidden" id="quiz-grade-actions">
+          <button class="btn-wrong" id="btn-got-wrong">Needs Practice</button>
+          <button class="btn-right" id="btn-got-right">Got It Right</button>
+        </div>
+      </div>
+      
+      <div id="quiz-end" class="quiz-container hidden">
+        <h2 style="font-size: 2rem; margin-bottom: 1rem;">Quiz Complete!</h2>
+        <h1 id="quiz-score-display" style="font-size: 4rem; color: var(--accent-color); margin: 0;">7 / 10</h1>
+        <p id="quiz-message" style="font-size: 1.25rem; color: var(--text-muted); margin: 1.5rem 0 2.5rem 0;"></p>
+        <button id="btn-quiz-again" style="padding: 1rem 2.5rem; font-size: 1.1rem; border-radius: 9999px;">Quiz Again</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bulk Import Modal -->
+  <div id="modal-import" class="modal-overlay">
+    <div class="modal">
+      <h2>Bulk Import</h2>
+      <p style="font-size:0.95rem; color:var(--text-muted); line-height: 1.5;">Paste multiple cards below, one per line.<br>Use <strong>::</strong> or <strong>-</strong> to separate question and answer.</p>
+      <textarea id="input-import" placeholder="What is HTML? :: Hypertext Markup Language&#10;CSS - Cascading Style Sheets"></textarea>
+      <div class="modal-actions">
+        <button id="btn-cancel-import" class="secondary">Cancel</button>
+        <button id="btn-do-import">Import Cards</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Theme Logic ---
+    const elBtnThemeToggle = document.getElementById('btn-theme-toggle');
+    const THEME_KEY = 'studyBuddyTheme';
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        elBtnThemeToggle.textContent = '☀️';
+      } else if (savedTheme === 'light') {
+        document.body.classList.remove('dark-mode');
+        elBtnThemeToggle.textContent = '🌙';
+      } else {
+        // System preference fallback
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.body.classList.add('dark-mode');
+          elBtnThemeToggle.textContent = '☀️';
+        }
+      }
+    }
+
+    elBtnThemeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      elBtnThemeToggle.textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    });
+
+    initTheme();
+
+    // --- Data Storage & Initialization ---
+    const STORAGE_KEY = 'studyBuddyData';
+    
+    const DEFAULT_DATA = {
+      activeDeckId: 'deck-1',
+      decks: {
+        'deck-1': {
+          id: 'deck-1',
+          name: 'Cell Biology',
+          cards: [
+            { id: generateId(), q: 'What is the powerhouse of the cell?', a: 'Mitochondria' },
+            { id: generateId(), q: 'What controls what enters and leaves the cell?', a: 'Cell Membrane' },
+            { id: generateId(), q: 'Where is DNA stored in a eukaryotic cell?', a: 'Nucleus' },
+            { id: generateId(), q: 'What is the process by which plants make their food?', a: 'Photosynthesis' }
+          ],
+          stats: { bestScore: null, bestTotal: null, lastDate: null, lastPercentage: null }
+        }
+      }
+    };
+
+    let appData = null;
+    let currentView = 'manage'; 
+    let quizState = { cards: [], currentIndex: 0, score: 0, showingFront: true };
+
+    function generateId() {
+      return Math.random().toString(36).substr(2, 9);
+    }
+
+    function loadData() {
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+          appData = JSON.parse(stored);
+        } else {
+          appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          saveData();
+        }
+        // Ensure activeDeckId exists
+        if (!appData.decks[appData.activeDeckId]) {
+          appData.activeDeckId = Object.keys(appData.decks)[0];
+        }
+      } catch (e) {
+        console.error("Failed to load data, falling back to default.", e);
+        appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        console.error("Failed to save data.", e);
+        alert("Failed to save data to local storage. You might be out of space or in private browsing mode.");
+      }
+    }
+
+    // --- Utility ---
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>"']/g, function(m) {
+        switch (m) {
+          case '&': return '&amp;';
+          case '<': return '&lt;';
+          case '>': return '&gt;';
+          case '"': return '&quot;';
+          case "'": return '&#039;';
+          default: return m;
+        }
+      });
+    }
+
+    // --- DOM Elements ---
+    const elDeckSelector = document.getElementById('deck-selector');
+    const elBtnNewDeck = document.getElementById('btn-new-deck');
+    const elBtnDeleteDeck = document.getElementById('btn-delete-deck');
+    const elStatsDisplay = document.getElementById('stats-display');
+
+    const elNavManage = document.getElementById('nav-manage');
+    const elNavQuiz = document.getElementById('nav-quiz');
+    const elViewManage = document.getElementById('view-manage');
+    const elViewQuiz = document.getElementById('view-quiz');
+
+    const elInputQ = document.getElementById('input-q');
+    const elInputA = document.getElementById('input-a');
+    const elBtnAddCard = document.getElementById('btn-add-card');
+    const elCardGrid = document.getElementById('card-grid');
+    const elManageEmpty = document.getElementById('manage-empty');
+
+    const elModalImport = document.getElementById('modal-import');
+    const elBtnShowImport = document.getElementById('btn-show-import');
+    const elBtnCancelImport = document.getElementById('btn-cancel-import');
+    const elBtnDoImport = document.getElementById('btn-do-import');
+    const elInputImport = document.getElementById('input-import');
+
+    const elQuizEmpty = document.getElementById('quiz-empty');
+    const elQuizActive = document.getElementById('quiz-active');
+    const elQuizEnd = document.getElementById('quiz-end');
+    const elQuizProgress = document.getElementById('quiz-progress');
+    const elQuizCardFlipper = document.getElementById('quiz-card-flipper');
+    const elQuizCardContainer = document.getElementById('quiz-card-container');
+    const elQuizCardFront = document.getElementById('quiz-card-front');
+    const elQuizCardBack = document.getElementById('quiz-card-back');
+    const elBtnReveal = document.getElementById('btn-reveal');
+    const elQuizGradeActions = document.getElementById('quiz-grade-actions');
+    const elBtnGotRight = document.getElementById('btn-got-right');
+    const elBtnGotWrong = document.getElementById('btn-got-wrong');
+    const elQuizScoreDisplay = document.getElementById('quiz-score-display');
+    const elQuizMessage = document.getElementById('quiz-message');
+    const elBtnQuizAgain = document.getElementById('btn-quiz-again');
+
+    // --- Rendering Logic ---
+    function getActiveDeck() {
+      return appData.decks[appData.activeDeckId];
+    }
+
+    function renderDeckSelector() {
+      elDeckSelector.innerHTML = '';
+      for (const deckId in appData.decks) {
+        const option = document.createElement('option');
+        option.value = deckId;
+        option.textContent = appData.decks[deckId].name;
+        if (deckId === appData.activeDeckId) {
+          option.selected = true;
+        }
+        elDeckSelector.appendChild(option);
+      }
+    }
+
+    function renderStats() {
+      const deck = getActiveDeck();
+      if (!deck || !deck.stats || deck.stats.lastDate === null) {
+        elStatsDisplay.textContent = 'No quiz attempts yet for this deck.';
+        return;
+      }
+      const s = deck.stats;
+      const bestPercent = Math.round((s.bestScore / s.bestTotal) * 100);
+      elStatsDisplay.textContent = `🏆 Best Score: ${bestPercent}%  •  📅 Last Attempt: ${s.lastPercentage}% on ${new Date(s.lastDate).toLocaleDateString()}`;
+    }
+
+    function renderCards() {
+      elCardGrid.innerHTML = '';
+      const deck = getActiveDeck();
+      if (!deck || deck.cards.length === 0) {
+        elManageEmpty.classList.remove('hidden');
+        return;
+      }
+      elManageEmpty.classList.add('hidden');
+
+      deck.cards.forEach(card => {
+        const container = document.createElement('div');
+        container.className = 'flip-container';
+        
+        const flipper = document.createElement('div');
+        flipper.className = 'flipper';
+        flipper.onclick = (e) => {
+          // Avoid flipping if clicking edit/delete
+          if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'SVG' && e.target.tagName !== 'path') {
+            container.classList.toggle('flipped');
+          }
+        };
+
+        const front = document.createElement('div');
+        front.className = 'front';
+        front.innerHTML = `
+          <div class="card-actions">
+            <button onclick="editCard('${card.id}')" title="Edit">✎</button>
+            <button class="delete-btn" onclick="deleteCard('${card.id}')" title="Delete">✕</button>
+          </div>
+          ${escapeHtml(card.q)}
+        `;
+
+        const back = document.createElement('div');
+        back.className = 'back';
+        back.innerHTML = `
+          <div class="card-actions">
+            <button onclick="editCard('${card.id}')" title="Edit">✎</button>
+            <button class="delete-btn" onclick="deleteCard('${card.id}')" title="Delete">✕</button>
+          </div>
+          ${escapeHtml(card.a)}
+        `;
+
+        flipper.appendChild(front);
+        flipper.appendChild(back);
+        container.appendChild(flipper);
+        elCardGrid.appendChild(container);
+      });
+    }
+
+    function updateView() {
+      if (currentView === 'manage') {
+        elNavManage.classList.add('active');
+        elNavQuiz.classList.remove('active');
+        elViewManage.classList.remove('hidden');
+        elViewQuiz.classList.add('hidden');
+        renderCards();
+      } else {
+        elNavQuiz.classList.add('active');
+        elNavManage.classList.remove('active');
+        elViewQuiz.classList.remove('hidden');
+        elViewManage.classList.add('hidden');
+        startQuiz();
+      }
+    }
+
+    function refreshAll() {
+      renderDeckSelector();
+      renderStats();
+      if (currentView === 'manage') renderCards();
+    }
+
+    // --- Actions ---
+    function switchDeck(id) {
+      appData.activeDeckId = id;
+      saveData();
+      refreshAll();
+      if (currentView === 'quiz') startQuiz();
+    }
+
+    function createDeck() {
+      const name = prompt("Enter new deck name:");
+      if (name && name.trim()) {
+        const id = 'deck-' + generateId();
+        appData.decks[id] = {
+          id: id,
+          name: name.trim(),
+          cards: [],
+          stats: { bestScore: null, bestTotal: null, lastDate: null, lastPercentage: null }
+        };
+        switchDeck(id);
+      }
+    }
+
+    function deleteDeck() {
+      if (Object.keys(appData.decks).length <= 1) {
+        alert("You cannot delete the last deck.");
+        return;
+      }
+      if (confirm(`Are you sure you want to delete the deck "${getActiveDeck().name}"?`)) {
+        delete appData.decks[appData.activeDeckId];
+        appData.activeDeckId = Object.keys(appData.decks)[0];
+        saveData();
+        refreshAll();
+        if (currentView === 'quiz') startQuiz();
+      }
+    }
+
+    function addCard() {
+      const q = elInputQ.value.trim();
+      const a = elInputA.value.trim();
+      if (!q || !a) {
+        alert("Please enter both a question and an answer.");
+        return;
+      }
+      getActiveDeck().cards.push({ id: generateId(), q, a });
+      saveData();
+      elInputQ.value = '';
+      elInputA.value = '';
+      elInputQ.focus();
+      renderCards();
+    }
+
+    // Global edit/delete for onclick handlers
+    window.editCard = function(cardId) {
+      const deck = getActiveDeck();
+      const card = deck.cards.find(c => c.id === cardId);
+      if (card) {
+        const newQ = prompt("Update question:", card.q);
+        if (newQ !== null && newQ.trim() !== '') {
+          const newA = prompt("Update answer:", card.a);
+          if (newA !== null && newA.trim() !== '') {
+            card.q = newQ.trim();
+            card.a = newA.trim();
+            saveData();
+            renderCards();
+          }
+        }
+      }
+    };
+
+    window.deleteCard = function(cardId) {
+      if (confirm("Delete this card?")) {
+        const deck = getActiveDeck();
+        deck.cards = deck.cards.filter(c => c.id !== cardId);
+        saveData();
+        renderCards();
+      }
+    };
+
+    function processBulkImport() {
+      const text = elInputImport.value;
+      const lines = text.split('\n');
+      let added = 0;
+      let skipped = 0;
+
+      lines.forEach(line => {
+        if (!line.trim()) return; 
+        
+        let parts = line.split('::');
+        if (parts.length < 2) {
+          parts = line.split('-');
+        }
+        
+        if (parts.length >= 2) {
+          const q = parts[0].trim();
+          const a = parts.slice(1).join('-').replace(/^:?:?\s*/, '').trim(); 
+          if (q && a) {
+            getActiveDeck().cards.push({ id: generateId(), q, a });
+            added++;
+          } else {
+            skipped++;
+          }
+        } else {
+          skipped++;
+        }
+      });
+
+      saveData();
+      elModalImport.style.display = 'none';
+      elInputImport.value = '';
+      renderCards();
+      alert(`Imported ${added} cards. Skipped ${skipped} invalid lines.`);
+    }
+
+    // --- Quiz Logic ---
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startQuiz() {
+      const deck = getActiveDeck();
+      elQuizEnd.classList.add('hidden');
+      
+      if (!deck || deck.cards.length === 0) {
+        elQuizEmpty.classList.remove('hidden');
+        elQuizActive.classList.add('hidden');
+        return;
+      }
+      
+      elQuizEmpty.classList.add('hidden');
+      elQuizActive.classList.remove('hidden');
+
+      quizState = {
+        cards: shuffleArray(deck.cards),
+        currentIndex: 0,
+        score: 0,
+        showingFront: true
+      };
+
+      renderQuizCard();
+    }
+
+    function renderQuizCard() {
+      const card = quizState.cards[quizState.currentIndex];
+      elQuizProgress.textContent = `CARD ${quizState.currentIndex + 1} OF ${quizState.cards.length}`;
+      
+      quizState.showingFront = true;
+      elQuizCardContainer.classList.remove('flipped');
+      elBtnReveal.classList.remove('hidden');
+      elQuizGradeActions.classList.add('hidden');
+
+      elQuizCardFront.innerHTML = escapeHtml(card.q);
+      elQuizCardBack.innerHTML = escapeHtml(card.a);
+    }
+
+    function revealAnswer() {
+      quizState.showingFront = false;
+      elQuizCardContainer.classList.add('flipped');
+      elBtnReveal.classList.add('hidden');
+      elQuizGradeActions.classList.remove('hidden');
+    }
+
+    function handleGrade(correct) {
+      if (correct) quizState.score++;
+      
+      quizState.currentIndex++;
+      if (quizState.currentIndex < quizState.cards.length) {
+        renderQuizCard();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      elQuizActive.classList.add('hidden');
+      elQuizEnd.classList.remove('hidden');
+
+      const total = quizState.cards.length;
+      const score = quizState.score;
+      const percent = Math.round((score / total) * 100);
+
+      elQuizScoreDisplay.textContent = `${percent}%`;
+      
+      let msg = "";
+      if (percent === 100) msg = "Perfect score! You're a genius! 🌟";
+      else if (percent >= 80) msg = "Great job! You know this stuff well. 🚀";
+      else if (percent >= 50) msg = "Good effort! A little more practice and you'll nail it. 👍";
+      else msg = "Keep studying! You'll get it next time. 📚";
+      
+      msg += ` (${score} out of ${total} correct)`;
+      elQuizMessage.textContent = msg;
+
+      // Update stats
+      const deck = getActiveDeck();
+      if (!deck.stats.bestScore || percent > Math.round((deck.stats.bestScore / deck.stats.bestTotal) * 100)) {
+        deck.stats.bestScore = score;
+        deck.stats.bestTotal = total;
+      }
+      deck.stats.lastDate = new Date().toISOString();
+      deck.stats.lastPercentage = percent;
+      
+      saveData();
+      renderStats();
+    }
+
+    // --- Event Listeners ---
+    // Header
+    elDeckSelector.addEventListener('change', (e) => switchDeck(e.target.value));
+    elBtnNewDeck.addEventListener('click', createDeck);
+    elBtnDeleteDeck.addEventListener('click', deleteDeck);
+
+    // Nav
+    elNavManage.addEventListener('click', () => { currentView = 'manage'; updateView(); });
+    elNavQuiz.addEventListener('click', () => { currentView = 'quiz'; updateView(); });
+
+    // Manage Add Card
+    elBtnAddCard.addEventListener('click', addCard);
+    elInputA.addEventListener('keydown', (e) => {
+      // Enter submits if not holding Shift
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        addCard();
+      }
+    });
+    elInputQ.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        elInputA.focus();
+      }
+    });
+
+    // Import Modal
+    elBtnShowImport.addEventListener('click', () => elModalImport.style.display = 'flex');
+    elBtnCancelImport.addEventListener('click', () => {
+      elModalImport.style.display = 'none';
+      elInputImport.value = '';
+    });
+    elBtnDoImport.addEventListener('click', processBulkImport);
+
+    // Quiz
+    elQuizCardFlipper.addEventListener('click', () => {
+      // Only allow click to reveal if we're on the front
+      if (quizState.showingFront && elViewQuiz.classList.contains('hidden') === false) {
+        revealAnswer();
+      }
+    });
+    elBtnReveal.addEventListener('click', revealAnswer);
+    elBtnGotRight.addEventListener('click', () => handleGrade(true));
+    elBtnGotWrong.addEventListener('click', () => handleGrade(false));
+    elBtnQuizAgain.addEventListener('click', startQuiz);
+
+    // Init
+    loadData();
+    refreshAll();
+    updateView();
+
+  </script>
+</body>
+</html>
