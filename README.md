@@ -37,8 +37,11 @@ This trade-off (sacrificing cross-device sync) allowed me to build a highly poli
 ### Creating a New Deck
 ![New Deck](screenshot-new-deck.png)
 
-## 🚀 How to Run Locally
+## 🚀 How to Run
 
+You can run this app locally by following these steps:
 1. Clone or download this repository.
 2. Double-click `index.html` to open it in your web browser.
-3. Start studying!
+
+**OR**, you can skip the download and just try the live version directly in your browser here:  
+👉 **[https://dineshdaggolu.github.io/study-buddy/](https://dineshdaggolu.github.io/study-buddy/)**
