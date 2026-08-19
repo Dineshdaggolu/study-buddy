@@ -1,5 +1,7 @@
 # 📚 Study Buddy
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Play%20Now-success?style=for-the-badge)](https://dineshdaggolu.github.io/study-buddy/)
+
 Study Buddy is a lightning-fast, zero-dependency flashcard and quiz application built entirely in a single file. It runs directly in the browser and uses `localStorage` to save your decks, cards, and quiz statistics locally.
 
 ## ✨ Features
@@ -35,7 +37,7 @@ This trade-off (sacrificing cross-device sync) allowed me to build a highly poli
 ### Creating a New Deck
 ![New Deck](screenshot-new-deck.png)
 
-## 🚀 How to Run
+## 🚀 How to Run Locally
 
 1. Clone or download this repository.
 2. Double-click `index.html` to open it in your web browser.
