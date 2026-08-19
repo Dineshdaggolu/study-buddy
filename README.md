@@ -18,6 +18,23 @@ In a time-boxed build sprint, adding a backend server and database introduces si
 
 This trade-off (sacrificing cross-device sync) allowed me to build a highly polished, unbreakable frontend. I used the time saved on infrastructure to add user-centric features like error-handling on bulk imports, friendly empty states, and a dark/light mode toggle. *A small thing that works perfectly beats an ambitious thing that breaks.*
 
+## 📸 Screenshots
+
+### Flashcard View
+![Flashcard view](screenshot-cards.png)
+
+### Bulk Import
+![Bulk import](screenshot-import.png)
+
+### Active Quiz
+![Active Quiz](screenshot-quiz-active.png)
+
+### Quiz Results
+![Quiz Results](screenshot-quiz-complete.png)
+
+### Creating a New Deck
+![New Deck](screenshot-new-deck.png)
+
 ## 🚀 How to Run
 
 1. Clone or download this repository.
